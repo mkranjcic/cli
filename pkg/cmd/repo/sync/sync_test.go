@@ -3,7 +3,6 @@ package sync
 import (
 	"bytes"
 	stdctx "context"
-	"errors"
 	"io"
 	"net/http"
 	"os"
@@ -411,6 +410,7 @@ func Test_SyncRun(t *testing.T) {
 				mgc.On("HasLocalBranch", "trunk").Return(true).Once()
 				mgc.On("IsAncestor", "trunk", "FETCH_HEAD").Return(true, nil).Once()
 				mgc.On("CurrentBranch").Return("test", nil).Once()
+				mgc.On("Worktrees").Return([]git.Worktree(nil), nil).Once()
 				mgc.On("UpdateBranch", "trunk", "FETCH_HEAD").Return(nil).Once()
 			},
 			wantStdout: "✓ Synced the \"trunk\" branch from \"OWNER/REPO\" to local repository\n",
@@ -426,7 +426,6 @@ func Test_SyncRun(t *testing.T) {
 				mgc.On("HasLocalBranch", "trunk").Return(true).Once()
 				mgc.On("IsAncestor", "trunk", "FETCH_HEAD").Return(true, nil).Once()
 				mgc.On("CurrentBranch").Return("test", nil).Once()
-				mgc.On("UpdateBranch", "trunk", "FETCH_HEAD").Return(errors.New("branch is checked out in another worktree")).Once()
 				mgc.On("Worktrees").Return([]git.Worktree{{Path: "/path/to/worktree", Ref: "refs/heads/trunk"}}, nil).Once()
 			},
 			wantErr: true,
@@ -443,7 +442,6 @@ func Test_SyncRun(t *testing.T) {
 				mgc.On("HasLocalBranch", "trunk").Return(true).Once()
 				mgc.On("IsAncestor", "trunk", "FETCH_HEAD").Return(true, nil).Once()
 				mgc.On("CurrentBranch").Return("test", nil).Once()
-				mgc.On("UpdateBranch", "trunk", "FETCH_HEAD").Return(errors.New("branch is checked out in another worktree")).Once()
 				mgc.On("Worktrees").Return([]git.Worktree{{Path: "/path/to/missing-worktree", Ref: "refs/heads/trunk", Prunable: true}}, nil).Once()
 			},
 			wantErr: true,
